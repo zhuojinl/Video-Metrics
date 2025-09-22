@@ -55,6 +55,9 @@ def eval_lpips(dataset1, dataset2, out_dir):
             print(f"size of batch: {batch1.shape}")
             first_batch = False
 
+        batch1 = batch1.to(device)
+        batch2 = batch2.to(device)
+
         B, T, _, _, _ = batch1.shape
         for b in range(B):
             for t in range(T):
