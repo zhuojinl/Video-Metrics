@@ -30,9 +30,18 @@ class ImgPathDataset(torch.utils.data.Dataset):
 class VidPathDataset(torch.utils.data.Dataset):
     def __init__(self, listoflist, scene_tokens, transform) -> None:
         token_video_map = {
-            os.path.basename(os.path.dirname(path)): path for path in listoflist
+            os.path.basename(path): path for path in listoflist
         }
-        self.data_list = [token_video_map[token] for token in scene_tokens]
+        VIEW_ORDER = [
+            "CAM_FRONT_LEFT",
+            "CAM_FRONT",
+            "CAM_FRONT_RIGHT",
+            "CAM_BACK_RIGHT",
+            "CAM_BACK",
+            "CAM_BACK_LEFT",
+        ]
+        file_list = [token[0] + f"_{view}.mp4" for view in VIEW_ORDER for token in scene_tokens]
+        self.data_list = [token_video_map[file] for file in file_list]
         self.transform = transform
 
     def __getitem__(self, idx):
@@ -88,7 +97,8 @@ def process_nuscenes(
     data_info="data/nuscenes_mmdet3d-12Hz/nuscenes_interp_12Hz_infos_track2_eval.pkl",
 ):
     IN_SIZE = (900, 1600)
-    TARGET_SIZE = (224, 400)
+    # TARGET_SIZE = (224, 400)
+    TARGET_SIZE = (212, 400)
     resize_ratio = 0.25
 
     # original data
@@ -107,7 +117,8 @@ def process_gen_video(
     vid_root="magicdrive-t-log/submission/video",
 ):
     IN_SIZE = (900, 1600)  # TODO (Zhuojin): Update for MagicDrive
-    TARGET_SIZE = (224, 400)
+    # TARGET_SIZE = (224, 400)
+    TARGET_SIZE = (212, 400)
     resize_ratio = 0.25
 
     clip_list = glob(os.path.join(vid_root, "*/*.mp4"))
